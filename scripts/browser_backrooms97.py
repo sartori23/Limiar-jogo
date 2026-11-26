@@ -3,6 +3,8 @@
 import http.server,socketserver,threading,sys
 from pathlib import Path
 from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.support.ui import WebDriverWait
 root=Path(sys.argv[1] if len(sys.argv)>1 else "site").resolve()
@@ -22,9 +24,13 @@ with socketserver.TCPServer(('127.0.0.1',0),Server) as serv:
   status=browser.execute_script('return __backrooms97.status()')
   assert status['password']=='2174',status
   assert status['normalEndingPreserved'] and not status['enteredAnyMemory'],status
-  # Digitar a senha legítima sem nenhuma visita: marca rota, não antecipa final.
+  # Reproduz a ação do jogador: digitar os números e CLICAR em CONFIRMAR.
+  # O teste anterior chamava checkCode() diretamente e não detectava o bug.
+  browser.execute_script("setState('keypad');inputCode='';updateCode();")
+  browser.find_element(By.TAG_NAME,'body').send_keys('217')
+  assert browser.execute_script("return inputCode")=='217'
+  browser.find_element(By.ID,'enter-key').click()
   info=browser.execute_script("""
-   setState('keypad');inputCode=CONFIG.password.slice(0,3);checkCode();
    return {code:CONFIG.password,status:__backrooms97.status(),doorUnlocked};
   """)
   assert info['doorUnlocked'] and info['status']['armed'] and not info['status']['active'],info
@@ -46,15 +52,23 @@ with socketserver.TCPServer(('127.0.0.1',0),Server) as serv:
   # Recarrega a página: entrar em qualquer memória cancela o easter egg.
   browser.refresh()
   WebDriverWait(browser,90).until(lambda d:d.execute_script('return !!window.__backrooms97'))
+  browser.execute_script("enterScene1();setState('keypad');inputCode='';updateCode();")
+  browser.find_element(By.TAG_NAME,'body').send_keys('217')
+  browser.find_element(By.ID,'enter-key').click()
   visit=browser.execute_script("""
-    enterScene1();
-    setState('keypad');inputCode=CONFIG.password.slice(0,3);checkCode();
     let before=__backrooms97.status();
     setState('play');endGame();
     return {before,after:__backrooms97.status(),final:__finaleTest66.state().active};
   """)
   assert visit['before']['enteredAnyMemory'] and not visit['before']['armed'],visit
   assert not visit['after']['active'] and visit['final'],visit
-  print('BACKROOMS 97 OK: senha correta, zero memórias -> segredo; visita -> corredor; final negro sem fala.')
+  # O atalho ENTER do teclado também deve acionar o segredo.
+  browser.refresh()
+  WebDriverWait(browser,90).until(lambda d:d.execute_script('return !!window.__backrooms97'))
+  browser.execute_script("setState('keypad');inputCode='';updateCode();")
+  browser.find_element(By.TAG_NAME,'body').send_keys('217'+Keys.ENTER)
+  enter=browser.execute_script("return {gate:doorUnlocked,route:__backrooms97.status()}")
+  assert enter['gate'] and enter['route']['armed'],enter
+  print('BACKROOMS 97 OK: clique CONFIRMAR + tecla ENTER, sem visita -> segredo; com visita -> corredor; fim negro.')
  finally:
   browser.quit();serv.shutdown()
