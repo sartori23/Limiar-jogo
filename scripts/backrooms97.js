@@ -231,6 +231,18 @@ checkCode=function(...args){
  }
  return prevCheck97(...args);
 };
+// O init() original guarda a referência de checkCode no onclick ANTES
+// deste módulo executar. Se não reatribuirmos, clicar CONFIRMAR ignora
+// a verificação de elegibilidade, embora Enter funcione normalmente.
+const confirm97=document.getElementById('enter-key');
+if(!confirm97||typeof confirm97.onclick!=='function'){
+ throw Error('Backrooms 97: botão CONFIRMAR do teclado não encontrado');
+}
+confirm97.onclick=function(...args){return checkCode(...args);};
+const start97Button=document.getElementById('start-btn');
+if(start97Button)start97Button.addEventListener('click',()=>{
+ if(!active97){enteredAnyMemory97=false;armed97=false;}
+});
 endGame=function(...args){
  if(active97)return;
  if(state==='play'&&armed97&&!enteredAnyMemory97){walkIn97();return;}
