@@ -98,6 +98,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -983,11 +984,11 @@ jobs:
           s=p.read_text(encoding='utf8')
           assert s.count('</body>') == 1
           assert s.count('<script src="menu-niente.js"></script>')==1
-          s=s.replace('</body>','<script src="backrooms97.js"></script>\n</body>',1)
+          s=s.replace('</body>','<script src="backrooms97.js?v=confirm2"></script>\n</body>',1)
           p.write_text(s,encoding='utf8')
           # Identidade pública permanece sem marca de teste.
           Path('site/teste97.html').write_text(s,encoding='utf8')
-          assert s.count('src="backrooms97.js"')==1
+          assert s.count('src="backrooms97.js?v=confirm2"')==1
           assert Path('site/teste96.html').exists()
           PY
 
@@ -1022,6 +1023,34 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with:
           path: site
+
+      - name: Aguardar artefato aparecer na API do GitHub
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json,os,time,urllib.request
+          endpoint=f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}/artifacts?per_page=100"
+          for attempt in range(1,25):
+              try:
+                  req=urllib.request.Request(endpoint,headers={
+                      'Accept':'application/vnd.github+json',
+                      'Authorization':'Bearer '+os.environ['GH_TOKEN'],
+                      'X-GitHub-Api-Version':'2022-11-28'})
+                  with urllib.request.urlopen(req,timeout=25) as res:
+                      data=json.load(res)
+                  matching=[a for a in data.get('artifacts',[]) if a.get('name')=='github-pages' and not a.get('expired')]
+                  if matching:
+                      print(f"Artefato Pages visível após {attempt} verificação(ões): "+str(matching[0].get('id')),flush=True)
+                      time.sleep(8)
+                      break
+              except Exception as exc:
+                  print(f"Consulta {attempt}: {exc}",flush=True)
+              if attempt==24:raise SystemExit("Artefato Pages não ficou visível; falha antes do deploy")
+              time.sleep(5)
+          PY
 
       - name: Publicar GitHub Pages
         id: deployment
