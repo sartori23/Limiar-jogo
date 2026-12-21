@@ -923,8 +923,8 @@ jobs:
           from pathlib import Path
           from PIL import Image
           site=Path('site')
-          with Image.open(site/'menu-niente-da-vedere.png') as im:
-              assert im.size == (1920,1080), f'Arte inesperada: {im.size}'
+          with Image.open(site/'menu-niente-da-vedere.webp') as im:
+              assert im.size == (1280,720), f'Arte HD inesperada: {im.size}'
               im.verify()
           html=(site/'index.html').read_text(encoding='utf8')
           assert html.count('id="start-btn"') == 1
