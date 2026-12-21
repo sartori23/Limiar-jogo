@@ -31,7 +31,7 @@ with socketserver.TCPServer(("127.0.0.1",0),Server) as server:
             const view=document.getElementById('viewport').getBoundingClientRect();
             const buttons=['start-btn','ndv-continue','ndv-options'].map(id=>{
               const el=document.getElementById(id),s=getComputedStyle(el),r=el.getBoundingClientRect();
-              return {id,text:el.innerText.trim(),centerY:(r.top+r.height/2-view.top)/view.height,
+              return {id,text:(el.querySelector('span:first-child')?.textContent||el.textContent).trim(),centerY:(r.top+r.height/2-view.top)/view.height,
                 centerX:(r.left+r.width/2-view.left)/view.width,font:s.fontSize,color:s.color,
                 disabled:el.disabled,visible:r.height>24&&s.display!=='none'};
             });
