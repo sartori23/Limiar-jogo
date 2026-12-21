@@ -11,32 +11,25 @@ assert s.count('id="start-screen"')==1, 'Tela inicial não encontrada'
 assert s.count('id="pause-screen"')==1, 'Pause não encontrado'
 assert s.count('id="start-btn"')==1, 'Botão original não encontrado'
 assert '<script src="teste96.js"></script>' in s, 'Base 96 esperada'
-# Reconstrói a capa HD original a partir das partes-fonte versionadas.
-# Não redimensiona nem amplia a imagem: o player recebe o WebP 1280x720 nativo.
-import base64,hashlib
-from io import BytesIO
-from PIL import Image
-cover_dir=Path(__file__).resolve().parent.parent/'cover_source'
-parts=sorted(cover_dir.glob('part_*.b64'))
-expected=[f'part_{i:02d}.b64' for i in range(9)]
-if [p.name for p in parts]!=expected:
-    raise SystemExit('Fonte da capa incompleta: esperado cover_source/part_00.b64 até part_08.b64')
-encoded=''.join(p.read_text(encoding='ascii').strip() for p in parts)
-try:
-    cover_bytes=base64.b64decode(encoded,validate=True)
-except Exception as exc:
-    raise SystemExit(f'Fonte da capa inválida: {exc}')
-digest=hashlib.sha256(cover_bytes).hexdigest()
-if digest!='6d6d25947a6b78cbd14c849f2e3b35d965b560a183938d4b09be404775f3c117':
-    raise SystemExit(f'Checksum da capa não confere: {digest}')
-with Image.open(BytesIO(cover_bytes)) as im:
-    im.load()
-    if im.format!='WEBP' or im.size!=(1280,720):
-        raise SystemExit(f'Capa incompatível: formato={im.format}, dimensões={im.size}')
+# Prepara uma versão WebP em alta resolução da arte atualmente versionada.
+# A conversão melhora a apresentação em telas maiores, sem alterar proporções.
+from PIL import Image,ImageOps,ImageFilter
+assets=Path(__file__).resolve().parent.parent/'assets'
+asset=assets/'menu-niente-da-vedere.webp'
+if not asset.is_file():
+    raise SystemExit(f'Falta a arte do menu: {asset}')
 output=site/'menu-niente-da-vedere.webp'
-output.write_bytes(cover_bytes)
-assert output.is_file() and output.stat().st_size>50_000, 'WebP HD do menu não foi gerado'
-prmenu='''<section id="start-screen" class="start-screen panel" role="dialog" aria-label="- niente da vedere - — menu inicial">
+with Image.open(asset) as im:
+    im=ImageOps.exif_transpose(im).convert('RGB')
+    im=ImageOps.fit(im,(1920,1080),method=Image.Resampling.LANCZOS,centering=(.5,.5))
+    im=im.filter(ImageFilter.UnsharpMask(radius=1.1,percent=105,threshold=3))
+    im.save(output,format='WEBP',quality=92,method=6)
+assert output.is_file() and output.stat().st_size>50_000, 'WebP do menu não foi gerado'
+with Image.open(output) as im:
+    assert im.size==(1920,1080), f'Dimensões inesperadas: {im.size}'
+print(f'ARTE PREPARADA: {output.name} | 1920x1080 | {output.stat().st_size} bytes')
+
+menu='''<section id="start-screen" class="start-screen panel" role="dialog" aria-label="- niente da vedere - — menu inicial">
   <header class="ndv-brand">
     <h2 class="ndv-title">- niente da vedere -</h2>
     <p class="ndv-subtitle">UM LABIRINTO ENTRE MEMÓRIAS</p>
