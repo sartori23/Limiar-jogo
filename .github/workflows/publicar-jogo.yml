@@ -68,6 +68,7 @@ on:
       - 'scripts/check_teste96.py'
       - 'scripts/browser_smoke96.py'
       - 'scripts/menu_niente.py'
+      - 'cover_source/**'
       - 'scripts/menu-niente.css'
       - 'scripts/menu-niente.js'
       - 'scripts/browser_menu_niente.py'
@@ -910,7 +911,7 @@ jobs:
           python3 -m py_compile scripts/menu_niente.py
           node --check scripts/menu-niente.js
           python3 scripts/menu_niente.py site
-          test -s site/menu-niente-da-vedere.png
+          test -s site/menu-niente-da-vedere.webp
           grep -q 'id="ndv-continue"' site/index.html
           grep -q 'id="ndv-options"' site/index.html
           grep -q 'id="ndv-return-menu"' site/index.html
@@ -931,7 +932,7 @@ jobs:
           assert html.count('id="ndv-options"') == 1
           assert html.count('id="pause-screen"') == 1
           assert html.count('menu-niente.js') == 1
-          assert 'menu-niente.css?v=hd2' in html
+          assert 'menu-niente.css?v=cover20261221' in html
           assert 'class="masthead"' not in html, 'Cabeçalho antigo ainda aparece'
           assert 'class="footer-left"' not in html, 'Status antigo ainda aparece'
           assert html.count('id="status"') == 1, 'Atualizações do HUD exigem status oculto'
