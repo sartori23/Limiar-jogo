@@ -11,16 +11,15 @@ assert s.count('id="start-screen"')==1, 'Tela inicial não encontrada'
 assert s.count('id="pause-screen"')==1, 'Pause não encontrado'
 assert s.count('id="start-btn"')==1, 'Botão original não encontrado'
 assert '<script src="teste96.js"></script>' in s, 'Base 96 esperada'
-# Reconstrói a arte original de Limiante a partir das partes versionadas.
-# A origem é WebP 1600x900, proporção 16:9, sem tipografia gravada:
-# título, subtítulo e botões permanecem elementos HTML nítidos e acessíveis.
+# Reconstrói diretamente a arte quadrada enviada pelo usuário.
+# O original é preservado em composição; a cópia WebP é otimizada para carregamento.
 import base64,hashlib
 from PIL import Image
 root=Path(__file__).resolve().parent.parent
-parts_dir=root/'cover_source'
+parts_dir=root/'assets'/'menu-labirinto-parts'
 parts=sorted(parts_dir.glob('part_*.b64'))
-assert len(parts)==15, f'Esperadas 15 partes da capa; encontradas {len(parts)}'
-expected_lengths=[6008]*14+[5984]
+assert len(parts)==4, f'Esperadas 4 partes da nova capa; encontradas {len(parts)}'
+expected_lengths=[9000,9000,9000,7560]
 encoded=[]
 for index,part in enumerate(parts):
     assert part.name==f'part_{index:02d}.b64', f'Parte fora de ordem: {part.name}'
@@ -28,19 +27,19 @@ for index,part in enumerate(parts):
     assert len(data)==expected_lengths[index], (part.name,len(data),expected_lengths[index])
     encoded.append(data)
 raw=base64.b64decode(''.join(encoded),validate=True)
-assert len(raw)==67570, f'Tamanho inesperado da capa: {len(raw)}'
-assert hashlib.sha256(raw).hexdigest()=='522c7621f668dd429c09a70529c574ddb8eb75402fccfdf4b33ad5cd901cf74e', 'A capa HD não confere com a versão aprovada'
+assert len(raw)==25918, f'Tamanho inesperado da capa: {len(raw)}'
+assert hashlib.sha256(raw).hexdigest()=='c6ebe5c6888b129bec43d54fd75ac366bb8b5251f091196f1d4f204fd8d33936', 'A capa do labirinto não confere com a imagem aprovada'
 assets=root/'assets'
 assets.mkdir(exist_ok=True)
 asset=assets/'menu-niente-da-vedere.webp'
 asset.write_bytes(raw)
 with Image.open(asset) as im:
-    assert im.format=='WEBP' and im.size==(1600,900), (im.format,im.size)
+    assert im.format=='WEBP' and im.size==(400,400), (im.format,im.size)
     im.verify()
 output=site/'menu-niente-da-vedere.webp'
 shutil.copy2(asset,output)
-assert output.is_file() and output.stat().st_size==67570
-print(f'ARTE LIMIANTE: {output.name} | 800x450 | {output.stat().st_size} bytes | WebP original verificado')
+assert output.is_file() and output.stat().st_size==25918
+print(f'ARTE DO LABIRINTO: {output.name} | 400x400 | {output.stat().st_size} bytes | WebP validado')
 
 menu='''<section id="start-screen" class="start-screen panel" role="dialog" aria-label="- niente da vedere - — menu inicial">
   <header class="ndv-brand">

@@ -426,3 +426,83 @@ body:has(#pause-screen:not(.hidden)) .footer{visibility:hidden!important;pointer
   #viewport #start-screen .ndv-main-menu .ndv-button,
   #viewport #start-screen .ndv-button .ndv-button-mark{transition:none!important}
 }
+
+
+/* CAPA DO LABIRINTO — composição quadrada enviada pelo usuário.
+ * O gradiente à esquerda conserva contraste para o título e as opções,
+ * sem esconder o desenho nem alterar qualquer tela da partida.
+ */
+#viewport #start-screen:not(.hidden){
+  background:
+    linear-gradient(90deg,rgba(0,0,0,.47) 0%,rgba(0,0,0,.29) 36%,rgba(0,0,0,.05) 76%,rgba(0,0,0,.11) 100%),
+    linear-gradient(180deg,rgba(0,0,0,.12),transparent 38%,rgba(0,0,0,.16)),
+    #08090a url('./menu-niente-da-vedere.webp') center center / cover no-repeat!important;
+  image-rendering:auto!important;
+}
+#viewport #start-screen .ndv-brand{
+  left:7.5%!important;top:8%!important;width:74%!important;
+}
+#viewport #start-screen .ndv-title{
+  color:#f1eee8!important;
+  font-size:clamp(30px,4.1vw,58px)!important;
+  letter-spacing:.055em!important;
+  text-shadow:0 3px 18px rgba(0,0,0,.95),0 0 32px rgba(0,0,0,.75)!important;
+}
+#viewport #start-screen .ndv-subtitle{
+  color:#c5c0b8!important;
+  text-shadow:0 2px 12px rgba(0,0,0,.98)!important;
+}
+#viewport #start-screen .ndv-title-rule{
+  background:linear-gradient(90deg,rgba(205,196,179,.78),rgba(205,196,179,.25),transparent)!important;
+}
+#viewport #start-screen .ndv-main-menu{
+  left:7.5%!important;top:51%!important;width:min(35%,350px)!important;
+  min-width:205px!important;max-width:350px!important;
+  transform:none!important;gap:7px!important;
+}
+#viewport #start-screen .ndv-main-menu .ndv-button{
+  min-height:43px!important;padding:11px 16px!important;
+  color:#ece9e3!important;-webkit-text-fill-color:#ece9e3!important;
+  background:linear-gradient(90deg,rgba(4,5,6,.82),rgba(10,11,12,.53))!important;
+  border:1px solid rgba(214,213,202,.25)!important;
+  border-left:2px solid rgba(173,157,139,.78)!important;
+  box-shadow:0 3px 16px rgba(0,0,0,.28)!important;
+  letter-spacing:.18em!important;
+}
+#viewport #start-screen .ndv-main-menu .ndv-button:hover:not(:disabled),
+#viewport #start-screen .ndv-main-menu .ndv-button:focus-visible,
+#viewport #start-screen .ndv-main-menu .ndv-button.ndv-selected:not(:disabled){
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+  background:linear-gradient(90deg,rgba(67,67,63,.91),rgba(30,31,30,.64))!important;
+  border-color:rgba(224,219,205,.72)!important;
+  border-left-color:#e4dccb!important;
+  outline:1px solid rgba(242,237,224,.30)!important;
+}
+#viewport #start-screen .ndv-main-menu .ndv-button:disabled{
+  color:rgba(205,203,197,.43)!important;-webkit-text-fill-color:rgba(205,203,197,.43)!important;
+  background:rgba(5,6,7,.4)!important;cursor:not-allowed!important;
+}
+#viewport #start-screen .ndv-menu-footer{
+  color:rgba(212,208,198,.72)!important;text-shadow:0 2px 9px #000!important;
+}
+#viewport #start-screen .ndv-menu-footer span{color:#aaa69c!important}
+#viewport #start-screen .ndv-options-panel{z-index:20!important}
+@media(max-width:700px){
+  #viewport #start-screen .ndv-brand{left:6%!important;top:7%!important;width:82%!important}
+  #viewport #start-screen .ndv-title{font-size:clamp(24px,7vw,39px)!important}
+  #viewport #start-screen .ndv-subtitle{font-size:8px!important;letter-spacing:.17em!important}
+  #viewport #start-screen .ndv-main-menu{
+    left:6%!important;top:51%!important;width:min(68%,290px)!important;
+    min-width:170px!important;gap:6px!important;
+  }
+  #viewport #start-screen .ndv-main-menu .ndv-button{
+    min-height:40px!important;padding:9px 11px!important;font-size:12px!important;
+  }
+  #viewport #start-screen .ndv-menu-footer{left:6%!important;bottom:4%!important}
+}
+@media(max-width:420px){
+  #viewport #start-screen .ndv-main-menu{top:49%!important;width:74%!important;min-width:0!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #viewport #start-screen .ndv-main-menu .ndv-button{transition:none!important}
+}
