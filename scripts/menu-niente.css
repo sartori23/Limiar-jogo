@@ -11,7 +11,7 @@
   margin:0!important;padding:0!important;
   border:0!important;border-radius:0!important;
   overflow:hidden!important;
-  background:#0c0b11 url('./menu-niente-da-vedere.png') center center / cover no-repeat!important;
+  background:#0c0b11 url('./menu-niente-da-vedere.webp') center center / cover no-repeat!important;
   image-rendering:auto!important;
   filter:none!important;
   box-shadow:none!important;display:block!important;
@@ -308,4 +308,121 @@ body:has(#pause-screen:not(.hidden)) .footer{visibility:hidden!important;pointer
 }
 @media(prefers-reduced-motion:reduce){
  #pause-screen button,#pause-screen summary{transition:none!important}
+}
+
+
+/* ===============================================================
+ * CAPA DEFINITIVA — textos em HTML, imagem apenas como cenário.
+ * Proporção da arte: 1280x720. O desenho não contém tipografia.
+ * =============================================================== */
+#viewport #start-screen:not(.hidden){
+  position:absolute!important;inset:0!important;z-index:12!important;
+  width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;display:block!important;
+  background:#08080d url('./menu-niente-da-vedere.webp') center center / cover no-repeat!important;
+  image-rendering:auto!important;filter:none!important;isolation:isolate!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+#viewport #start-screen::before{
+  display:block!important;content:""!important;position:absolute!important;inset:0!important;z-index:0!important;
+  pointer-events:none!important;
+  background:
+    linear-gradient(90deg,rgba(5,5,10,.58) 0%,rgba(6,5,10,.40) 26%,rgba(6,5,10,.08) 58%,transparent 76%),
+    linear-gradient(180deg,rgba(4,4,9,.22) 0%,transparent 34%,rgba(2,2,5,.20) 100%)!important;
+}
+#viewport #start-screen::after{
+  display:block!important;content:""!important;position:absolute!important;inset:0!important;z-index:0!important;
+  pointer-events:none!important;background:radial-gradient(ellipse at 54% 48%,transparent 35%,rgba(0,0,0,.28) 100%)!important;
+}
+#viewport #start-screen .ndv-brand{
+  position:absolute!important;z-index:2!important;left:7.2%!important;top:7.5%!important;
+  width:min(58%,680px)!important;margin:0!important;padding:0!important;
+  display:block!important;text-align:left!important;background:transparent!important;border:0!important;
+}
+#viewport #start-screen .ndv-title{
+  display:block!important;margin:0!important;padding:0!important;
+  color:#f0e9e2!important;font:400 clamp(29px,4.2vw,62px)/1.04 Georgia,'Times New Roman',serif!important;
+  letter-spacing:.035em!important;text-align:left!important;text-shadow:0 4px 28px rgba(0,0,0,.82),0 0 22px rgba(12,8,13,.58)!important;
+}
+#viewport #start-screen .ndv-subtitle{
+  margin:13px 0 0!important;padding:0!important;color:#c8a59b!important;
+  font:500 clamp(8px,.92vw,12px)/1.5 Georgia,serif!important;
+  letter-spacing:.29em!important;text-align:left!important;text-shadow:0 2px 10px #000!important;
+}
+#viewport #start-screen .ndv-title-rule{
+  display:block!important;width:min(265px,75%)!important;height:1px!important;margin-top:17px!important;
+  background:linear-gradient(90deg,rgba(197,139,124,.86),rgba(197,139,124,.24),transparent)!important;
+}
+#viewport #start-screen .ndv-main-menu{
+  position:absolute!important;z-index:3!important;left:7.2%!important;top:39%!important;
+  bottom:auto!important;transform:none!important;width:min(27%,330px)!important;
+  min-width:210px!important;max-width:330px!important;height:auto!important;min-height:0!important;
+  margin:0!important;padding:0!important;display:flex!important;flex-direction:column!important;
+  align-items:stretch!important;justify-content:flex-start!important;gap:7px!important;
+  background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  text-align:left!important;
+}
+#viewport #start-screen .ndv-divider{display:none!important}
+#viewport #start-screen .ndv-main-menu .ndv-button{
+  display:flex!important;position:relative!important;align-items:center!important;justify-content:space-between!important;
+  width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:43px!important;
+  margin:0!important;padding:10px 15px!important;box-sizing:border-box!important;
+  color:#e2d9d2!important;-webkit-text-fill-color:#e2d9d2!important;
+  background:linear-gradient(90deg,rgba(7,6,11,.56),rgba(10,8,14,.24))!important;
+  border:1px solid rgba(183,139,128,.16)!important;border-left:2px solid rgba(176,112,111,.5)!important;
+  border-radius:0!important;box-shadow:none!important;opacity:1!important;transform:none!important;
+  font:400 clamp(12px,1.35vw,17px)/1.2 Georgia,'Times New Roman',serif!important;
+  letter-spacing:.2em!important;text-align:left!important;text-shadow:0 2px 7px #000!important;
+  cursor:pointer!important;transition:background .18s,border-color .18s,color .18s,transform .18s!important;
+}
+#viewport #start-screen .ndv-button .ndv-button-mark{
+  display:inline-block!important;color:#bb8c82!important;font:15px/1 Georgia,serif!important;
+  letter-spacing:0!important;opacity:.72!important;transition:transform .18s,opacity .18s!important;
+}
+#viewport #start-screen .ndv-main-menu .ndv-button:hover:not(:disabled),
+#viewport #start-screen .ndv-main-menu .ndv-button:focus-visible,
+#viewport #start-screen .ndv-main-menu .ndv-button.ndv-selected:not(:disabled){
+  color:#fff0df!important;-webkit-text-fill-color:#fff0df!important;
+  background:linear-gradient(90deg,rgba(99,39,54,.73),rgba(45,23,34,.38))!important;
+  border-color:rgba(207,157,134,.55)!important;border-left-color:#d69b88!important;
+  box-shadow:0 5px 24px rgba(0,0,0,.22),inset 0 0 18px rgba(117,45,60,.14)!important;
+  outline:1px solid rgba(213,165,138,.18)!important;outline-offset:0!important;
+}
+#viewport #start-screen .ndv-main-menu .ndv-button:hover .ndv-button-mark,
+#viewport #start-screen .ndv-main-menu .ndv-button:focus-visible .ndv-button-mark,
+#viewport #start-screen .ndv-main-menu .ndv-button.ndv-selected:not(:disabled) .ndv-button-mark{
+  transform:translateX(3px)!important;opacity:1!important;color:#f0bd9c!important;
+}
+#viewport #start-screen .ndv-main-menu .ndv-button:disabled{
+  color:rgba(205,193,184,.43)!important;-webkit-text-fill-color:rgba(205,193,184,.43)!important;
+  background:rgba(7,6,11,.20)!important;border-color:transparent!important;border-left-color:rgba(135,111,111,.21)!important;
+  box-shadow:none!important;cursor:not-allowed!important;opacity:1!important;
+}
+#viewport #start-screen .ndv-menu-footer{
+  position:absolute!important;z-index:2!important;left:7.4%!important;bottom:6.5%!important;
+  color:rgba(203,177,162,.65)!important;font:9px/1.5 Georgia,serif!important;
+  letter-spacing:.23em!important;text-shadow:0 2px 7px #000!important;
+}
+#viewport #start-screen .ndv-menu-footer span{color:#985d63!important;margin:0 5px!important}
+#viewport #start-screen .ndv-options-panel{z-index:8!important}
+@media(max-width:700px){
+  #viewport #start-screen .ndv-brand{left:6%!important;top:6%!important;width:75%!important}
+  #viewport #start-screen .ndv-title{font-size:clamp(23px,4.6vw,39px)!important}
+  #viewport #start-screen .ndv-subtitle{font-size:8px!important;letter-spacing:.19em!important;margin-top:8px!important}
+  #viewport #start-screen .ndv-title-rule{margin-top:11px!important}
+  #viewport #start-screen .ndv-main-menu{
+    left:6%!important;top:39%!important;width:min(43%,270px)!important;min-width:175px!important;gap:5px!important;
+  }
+  #viewport #start-screen .ndv-main-menu .ndv-button{
+    min-height:37px!important;padding:8px 10px!important;font-size:12px!important;letter-spacing:.15em!important;
+  }
+  #viewport #start-screen .ndv-menu-footer{left:6%!important;bottom:4%!important;font-size:7px!important;letter-spacing:.13em!important}
+}
+@media(max-width:420px){
+  #viewport #start-screen .ndv-brand{width:82%!important}
+  #viewport #start-screen .ndv-main-menu{top:43%!important;width:48%!important;min-width:158px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #viewport #start-screen .ndv-main-menu .ndv-button,
+  #viewport #start-screen .ndv-button .ndv-button-mark{transition:none!important}
 }
