@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
-"""Verifica no Chrome que o menu renderiza cada rótulo uma única vez.
-Os três textos são pintados na imagem; os botões HTML têm hitboxes invisíveis.
-"""
+"""Chrome QA do menu inicial: arte HD, tipografia HTML e botões reais."""
 from pathlib import Path
 import http.server, socketserver, threading, sys, traceback
 from selenium import webdriver
@@ -12,8 +10,7 @@ root=Path(sys.argv[1] if len(sys.argv)>1 else "site").resolve()
 class Server(http.server.SimpleHTTPRequestHandler):
     def __init__(self,*args,**kwargs):
         super().__init__(*args,directory=str(root),**kwargs)
-    def log_message(self,*args):
-        pass
+    def log_message(self,*args):pass
 
 with socketserver.TCPServer(("127.0.0.1",0),Server) as server:
     threading.Thread(target=server.serve_forever,daemon=True).start()
@@ -34,27 +31,27 @@ with socketserver.TCPServer(("127.0.0.1",0),Server) as server:
             const view=document.getElementById('viewport').getBoundingClientRect();
             const buttons=['start-btn','ndv-continue','ndv-options'].map(id=>{
               const el=document.getElementById(id),s=getComputedStyle(el),r=el.getBoundingClientRect();
-              return {id,centerY:(r.top+r.height/2-view.top)/view.height,
-                centerX:(r.left+r.width/2-view.left)/view.width,
-                font:s.fontSize,fill:s.webkitTextFillColor,opacity:s.opacity,
-                disabled:el.disabled,visible:r.height>5};
+              return {id,text:el.innerText.trim(),centerY:(r.top+r.height/2-view.top)/view.height,
+                centerX:(r.left+r.width/2-view.left)/view.width,font:s.fontSize,color:s.color,
+                disabled:el.disabled,visible:r.height>24&&s.display!=='none'};
             });
-            const bgStyle=getComputedStyle(bg);
-            const style=bgStyle.backgroundImage;
-            return {buttons,style,imageLoad:!!style.includes('menu-niente-da-vedere.png'),
-              oldTitle:!!document.querySelector('.start-rune, #start-screen .meta-label'),
-              imageRendering:bgStyle.imageRendering,backgroundSize:bgStyle.backgroundSize,
-              sections:document.querySelectorAll('#start-screen').length,
+            const style=getComputedStyle(bg);
+            const title=document.querySelector('.ndv-title');
+            const subtitle=document.querySelector('.ndv-subtitle');
+            return {buttons,imageLoad:style.backgroundImage.includes('menu-niente-da-vedere.webp'),
+              backgroundSize:style.backgroundSize,imageRendering:style.imageRendering,
+              title:title?.textContent.trim(),titleVisible:!!title&&getComputedStyle(title).display!=='none',
+              subtitle:subtitle?.textContent.trim(),sections:document.querySelectorAll('#start-screen').length,
               status:window.__nienteMenu.status()};
         """)
-        assert info["imageLoad"] and not info["oldTitle"],info
-        assert info["backgroundSize"]=="cover" and info["imageRendering"]=="auto",info
+        assert info["imageLoad"] and info["backgroundSize"]=="cover" and info["imageRendering"]=="auto",info
+        assert info["title"]=="- niente da vedere -" and info["titleVisible"],info
+        assert info["subtitle"]=="UM LABIRINTO ENTRE MEMÓRIAS",info
         assert info["sections"]==1,info
-        # Centros das palavras que já são parte da arte 960x540.
-        for btn,y in zip(info["buttons"],(414/540,439/540,466/540)):
-            assert btn["font"]=="0px",btn
-            assert btn["visible"] and abs(btn["centerY"]-y)<.025,btn
-            assert abs(btn["centerX"]-.5)<.02,btn
+        assert [b["text"] for b in info["buttons"]]==["JOGAR","CONTINUAR","OPÇÕES"],info
+        assert all(b["visible"] and b["font"]!="0px" and b["color"]!="rgba(0, 0, 0, 0)" for b in info["buttons"]),info
+        assert info["buttons"][0]["centerX"]<.4 and info["buttons"][2]["centerX"]<.4,info
+        assert info["buttons"][0]["centerY"]<info["buttons"][1]["centerY"]<info["buttons"][2]["centerY"],info
         assert info["buttons"][1]["disabled"],info
         browser.execute_script("document.getElementById('ndv-options').click()")
         assert browser.execute_script("return window.__nienteMenu.status().optionsOpen")
@@ -63,11 +60,11 @@ with socketserver.TCPServer(("127.0.0.1",0),Server) as server:
         browser.execute_script("document.getElementById('start-btn').click()")
         state=browser.execute_script("return {state,menu:window.__nienteMenu.status()}")
         assert state["state"]!="start" and state["menu"]["canContinue"],state
-        print("MENU QA OK: sem letras duplicadas, 3 hitboxes alinhados, opções e JOGAR funcionais.")
+        print("MENU QA OK: capa WebP 1280x720, título e botões HTML visíveis, opções e JOGAR funcionais.")
     except Exception:
         if browser:
-            try: browser.save_screenshot("/tmp/niente_menu_fail.png")
-            except Exception: pass
+            try:browser.save_screenshot("/tmp/niente_menu_fail.png")
+            except Exception:pass
         traceback.print_exc()
         raise
     finally:
