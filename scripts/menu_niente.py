@@ -12,7 +12,7 @@ assert s.count('id="pause-screen"')==1, 'Pause não encontrado'
 assert s.count('id="start-btn"')==1, 'Botão original não encontrado'
 assert '<script src="teste96.js"></script>' in s, 'Base 96 esperada'
 # Reconstrói a arte original de Limiante a partir das partes versionadas.
-# A origem é WebP 800x450, proporção 16:9, sem tipografia gravada:
+# A origem é WebP 1600x900, proporção 16:9, sem tipografia gravada:
 # título, subtítulo e botões permanecem elementos HTML nítidos e acessíveis.
 import base64,hashlib
 from PIL import Image
@@ -20,7 +20,7 @@ root=Path(__file__).resolve().parent.parent
 parts_dir=root/'cover_source'
 parts=sorted(parts_dir.glob('part_*.b64'))
 assert len(parts)==15, f'Esperadas 15 partes da capa; encontradas {len(parts)}'
-expected_lengths=[4000,4000]+[2000]*12+[904]
+expected_lengths=[6008]*14+[5984]
 encoded=[]
 for index,part in enumerate(parts):
     assert part.name==f'part_{index:02d}.b64', f'Parte fora de ordem: {part.name}'
@@ -28,18 +28,18 @@ for index,part in enumerate(parts):
     assert len(data)==expected_lengths[index], (part.name,len(data),expected_lengths[index])
     encoded.append(data)
 raw=base64.b64decode(''.join(encoded),validate=True)
-assert len(raw)==24676, f'Tamanho inesperado da capa: {len(raw)}'
-assert hashlib.sha256(raw).hexdigest()=='7c208948360633b7ccd94ccae01a175691beca941b032d3b92e800dda71386f2', 'A capa HD não confere com a versão aprovada'
+assert len(raw)==67570, f'Tamanho inesperado da capa: {len(raw)}'
+assert hashlib.sha256(raw).hexdigest()=='522c7621f668dd429c09a70529c574ddb8eb75402fccfdf4b33ad5cd901cf74e', 'A capa HD não confere com a versão aprovada'
 assets=root/'assets'
 assets.mkdir(exist_ok=True)
 asset=assets/'menu-niente-da-vedere.webp'
 asset.write_bytes(raw)
 with Image.open(asset) as im:
-    assert im.format=='WEBP' and im.size==(800,450), (im.format,im.size)
+    assert im.format=='WEBP' and im.size==(1600,900), (im.format,im.size)
     im.verify()
 output=site/'menu-niente-da-vedere.webp'
 shutil.copy2(asset,output)
-assert output.is_file() and output.stat().st_size==24676
+assert output.is_file() and output.stat().st_size==67570
 print(f'ARTE LIMIANTE: {output.name} | 800x450 | {output.stat().st_size} bytes | WebP original verificado')
 
 menu='''<section id="start-screen" class="start-screen panel" role="dialog" aria-label="- niente da vedere - — menu inicial">
