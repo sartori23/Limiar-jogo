@@ -923,7 +923,7 @@ jobs:
           from PIL import Image
           site=Path('site')
           with Image.open(site/'menu-niente-da-vedere.webp') as im:
-              assert im.size == (1920,1080), f'Arte preparada inesperada: {im.size}'
+              assert im.size == (800,450), f'Arte Limiante inesperada: {im.size}'
               im.verify()
           html=(site/'index.html').read_text(encoding='utf8')
           assert html.count('id="start-btn"') == 1

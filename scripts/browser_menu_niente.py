@@ -60,7 +60,7 @@ with socketserver.TCPServer(("127.0.0.1",0),Server) as server:
         browser.execute_script("document.getElementById('start-btn').click()")
         state=browser.execute_script("return {state,menu:window.__nienteMenu.status()}")
         assert state["state"]!="start" and state["menu"]["canContinue"],state
-        print("MENU QA OK: capa WebP 1280x720, título e botões HTML visíveis, opções e JOGAR funcionais.")
+        print("MENU QA OK: capa WebP 800x450, título e botões HTML visíveis, opções e JOGAR funcionais.")
     except Exception:
         if browser:
             try:browser.save_screenshot("/tmp/niente_menu_fail.png")

@@ -11,23 +11,36 @@ assert s.count('id="start-screen"')==1, 'Tela inicial não encontrada'
 assert s.count('id="pause-screen"')==1, 'Pause não encontrado'
 assert s.count('id="start-btn"')==1, 'Botão original não encontrado'
 assert '<script src="teste96.js"></script>' in s, 'Base 96 esperada'
-# Prepara uma versão WebP em alta resolução da arte atualmente versionada.
-# A conversão melhora a apresentação em telas maiores, sem alterar proporções.
-from PIL import Image,ImageOps,ImageFilter
-assets=Path(__file__).resolve().parent.parent/'assets'
+# Reconstrói a arte original de Limiante a partir das partes versionadas.
+# A origem é WebP 800x450, proporção 16:9, sem tipografia gravada:
+# título, subtítulo e botões permanecem elementos HTML nítidos e acessíveis.
+import base64,hashlib
+from PIL import Image
+root=Path(__file__).resolve().parent.parent
+parts_dir=root/'cover_source'
+parts=sorted(parts_dir.glob('part_*.b64'))
+assert len(parts)==15, f'Esperadas 15 partes da capa; encontradas {len(parts)}'
+expected_lengths=[4000,4000]+[2000]*12+[904]
+encoded=[]
+for index,part in enumerate(parts):
+    assert part.name==f'part_{index:02d}.b64', f'Parte fora de ordem: {part.name}'
+    data=part.read_text(encoding='ascii').strip()
+    assert len(data)==expected_lengths[index], (part.name,len(data),expected_lengths[index])
+    encoded.append(data)
+raw=base64.b64decode(''.join(encoded),validate=True)
+assert len(raw)==24676, f'Tamanho inesperado da capa: {len(raw)}'
+assert hashlib.sha256(raw).hexdigest()=='7c208948360633b7ccd94ccae01a175691beca941b032d3b92e800dda71386f2', 'A capa HD não confere com a versão aprovada'
+assets=root/'assets'
+assets.mkdir(exist_ok=True)
 asset=assets/'menu-niente-da-vedere.webp'
-if not asset.is_file():
-    raise SystemExit(f'Falta a arte do menu: {asset}')
-output=site/'menu-niente-da-vedere.webp'
+asset.write_bytes(raw)
 with Image.open(asset) as im:
-    im=ImageOps.exif_transpose(im).convert('RGB')
-    im=ImageOps.fit(im,(1920,1080),method=Image.Resampling.LANCZOS,centering=(.5,.5))
-    im=im.filter(ImageFilter.UnsharpMask(radius=1.1,percent=105,threshold=3))
-    im.save(output,format='WEBP',quality=92,method=6)
-assert output.is_file() and output.stat().st_size>50_000, 'WebP do menu não foi gerado'
-with Image.open(output) as im:
-    assert im.size==(1920,1080), f'Dimensões inesperadas: {im.size}'
-print(f'ARTE PREPARADA: {output.name} | 1920x1080 | {output.stat().st_size} bytes')
+    assert im.format=='WEBP' and im.size==(800,450), (im.format,im.size)
+    im.verify()
+output=site/'menu-niente-da-vedere.webp'
+shutil.copy2(asset,output)
+assert output.is_file() and output.stat().st_size==24676
+print(f'ARTE LIMIANTE: {output.name} | 800x450 | {output.stat().st_size} bytes | WebP original verificado')
 
 menu='''<section id="start-screen" class="start-screen panel" role="dialog" aria-label="- niente da vedere - — menu inicial">
   <header class="ndv-brand">
