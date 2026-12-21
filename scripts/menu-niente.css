@@ -354,18 +354,18 @@ body:has(#pause-screen:not(.hidden)) .footer{visibility:hidden!important;pointer
   background:linear-gradient(90deg,rgba(197,139,124,.86),rgba(197,139,124,.24),transparent)!important;
 }
 #viewport #start-screen .ndv-main-menu{
-  position:absolute!important;z-index:3!important;left:7.2%!important;top:39%!important;
+  position:absolute!important;z-index:3!important;left:7.2%!important;top:31%!important;
   bottom:auto!important;transform:none!important;width:min(27%,330px)!important;
   min-width:210px!important;max-width:330px!important;height:auto!important;min-height:0!important;
   margin:0!important;padding:0!important;display:flex!important;flex-direction:column!important;
-  align-items:stretch!important;justify-content:flex-start!important;gap:7px!important;
+  align-items:stretch!important;justify-content:flex-start!important;gap:5px!important;
   background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
   text-align:left!important;
 }
 #viewport #start-screen .ndv-divider{display:none!important}
 #viewport #start-screen .ndv-main-menu .ndv-button{
   display:flex!important;position:relative!important;align-items:center!important;justify-content:space-between!important;
-  width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:43px!important;
+  width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:37px!important;
   margin:0!important;padding:10px 15px!important;box-sizing:border-box!important;
   color:#e2d9d2!important;-webkit-text-fill-color:#e2d9d2!important;
   background:linear-gradient(90deg,rgba(7,6,11,.56),rgba(10,8,14,.24))!important;
@@ -411,7 +411,7 @@ body:has(#pause-screen:not(.hidden)) .footer{visibility:hidden!important;pointer
   #viewport #start-screen .ndv-subtitle{font-size:8px!important;letter-spacing:.19em!important;margin-top:8px!important}
   #viewport #start-screen .ndv-title-rule{margin-top:11px!important}
   #viewport #start-screen .ndv-main-menu{
-    left:6%!important;top:39%!important;width:min(43%,270px)!important;min-width:175px!important;gap:5px!important;
+    left:6%!important;top:31%!important;width:min(43%,270px)!important;min-width:175px!important;gap:5px!important;
   }
   #viewport #start-screen .ndv-main-menu .ndv-button{
     min-height:37px!important;padding:8px 10px!important;font-size:12px!important;letter-spacing:.15em!important;
@@ -420,7 +420,7 @@ body:has(#pause-screen:not(.hidden)) .footer{visibility:hidden!important;pointer
 }
 @media(max-width:420px){
   #viewport #start-screen .ndv-brand{width:82%!important}
-  #viewport #start-screen .ndv-main-menu{top:43%!important;width:48%!important;min-width:158px!important}
+  #viewport #start-screen .ndv-main-menu{top:31%!important;width:48%!important;min-width:158px!important}
 }
 @media(prefers-reduced-motion:reduce){
   #viewport #start-screen .ndv-main-menu .ndv-button,
