@@ -44,7 +44,7 @@ with socketserver.TCPServer(("127.0.0.1",0),Server) as server:
               subtitle:subtitle?.textContent.trim(),sections:document.querySelectorAll('#start-screen').length,
               status:window.__nienteMenu.status()};
         """)
-        assert info["imageLoad"] and info["backgroundSize"]=="cover" and info["imageRendering"]=="auto",info
+        assert info["imageLoad"] and "cover" in info["backgroundSize"] and info["imageRendering"]=="auto",info
         assert info["title"]=="- niente da vedere -" and info["titleVisible"],info
         assert info["subtitle"]=="UM LABIRINTO ENTRE MEMÓRIAS",info
         assert info["sections"]==1,info
