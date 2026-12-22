@@ -109,6 +109,8 @@
   manSpeech.setAttribute('aria-live','polite');manSpeech.textContent='“Você não deveria estar aqui.”';
   document.getElementById('viewport').append(manSpeech);
   document.getElementById('viewport').append(songCaption);
+  // A cantiga permanece audível, mas sem legenda/letra na tela.
+  songCaption.style.display='none';
   const mobileRun=document.createElement('button');mobileRun.id='final-run-mobile';mobileRun.textContent='CORRER';
   mobileRun.setAttribute('aria-label','Segure para correr no corredor');
   document.getElementById('mobileControls').append(mobileRun);
