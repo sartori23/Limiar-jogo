@@ -71,6 +71,8 @@ on:
       - 'scripts/menu-niente.css'
       - 'scripts/menu-niente.js'
       - 'scripts/browser_menu_niente.py'
+      - 'scripts/build_mobile.py'
+      - 'scripts/browser_mobile.py'
       - 'scripts/release_players.py'
       - 'assets/**'
       - 'assets/pietro86_atlases_b64.txt'
@@ -979,6 +981,36 @@ jobs:
           test -s site/p88_idle_up.webp
           test -s site/p88_walk_up.webp
           python3 scripts/browser_animacao_p.py site
+
+      - name: Construir edicao mobile isolada — niente da vedere
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/build_mobile.py scripts/browser_mobile.py
+          python3 scripts/build_mobile.py site
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          site=Path('site')
+          mobile=site/'mobile'
+          manifest=json.loads((mobile/'manifest.webmanifest').read_text(encoding='utf8'))
+          assert manifest['start_url']=='./' and manifest['scope']=='./'
+          assert manifest['orientation']=='landscape' and manifest['display']=='fullscreen'
+          assert (mobile/'icon-192.png').is_file() and (mobile/'icon-512.png').is_file()
+          assert (mobile/'sw.js').is_file() and (mobile/'menu-niente.js').is_file()
+          html=(mobile/'index.html').read_text(encoding='utf8')
+          assert 'id="mobileUtilityControls"' in html
+          assert 'id="touchRun"' in html and 'id="mobileRotateNotice"' in html
+          desktop=(site/'index.html').read_text(encoding='utf8')
+          assert 'id="mobileUtilityControls"' not in desktop
+          print('PWA MOBILE: manifesto, icones, service worker e isolamento da edicao desktop verificados.')
+          PY
+
+      - name: Testar edicao mobile com Chrome e toque
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/browser_mobile.py site
 
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
