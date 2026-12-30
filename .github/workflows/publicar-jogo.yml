@@ -2,7 +2,7 @@ name: Publicar No Limiar do Finito
 
 on:
   push:
-    branches: [main, mobile-edition]
+    branches: [main]
     paths:
       - '.github/workflows/publicar-jogo.yml'
       - '*.zip'
