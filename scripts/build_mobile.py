@@ -37,7 +37,7 @@ def main() -> None:
 
     # Keep relative assets inside /mobile/ so the PWA can be cached independently.
     html = replace_once(html, '<meta charset="utf-8" />',
-                        '<meta charset="utf-8" /><base href="/mobile/" />',
+                        '<meta charset="utf-8" /><base href="./" />',
                         "Mobile base URL")
     html = replace_once(html,
                         '<meta name="viewport" content="width=device-width, initial-scale=1.0" />',
@@ -252,12 +252,12 @@ body.limiar-mobile-edition #mobileRotateNotice{display:none}
     app_icon.resize((192, 192), Image.Resampling.LANCZOS).save(mobile / "icon-192.png", format="PNG", optimize=True)
 
     manifest = {
-        "id": "/mobile/",
+        "id": "./",
         "name": "No Limiar do Finito — niente da vedere",
         "short_name": "niente da vedere",
         "description": "Explore Limiante, suas ruínas e memórias. Uma experiência narrativa de No Limiar do Finito.",
-        "start_url": "/mobile/",
-        "scope": "/mobile/",
+        "start_url": "./",
+        "scope": "./",
         "display": "fullscreen",
         "orientation": "landscape",
         "background_color": "#08080c",
