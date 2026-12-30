@@ -95,15 +95,24 @@ with socketserver.TCPServer(("127.0.0.1", 0), Server) as server:
         wait.until(lambda b: b.execute_script("return eval('state')==='play'"))
         assert browser.execute_script("return !document.getElementById('mobileUtilityControls').classList.contains('hidden')")
 
-        # Directional and sprint buttons must set and release the original heldKeys.
+        # The virtual analog stick maps drag direction into the original heldKeys set.
         browser.execute_script("""
-          const button=document.querySelector('[data-move="up"]');
-          button.dispatchEvent(new PointerEvent('pointerdown',{pointerId:1,bubbles:true,cancelable:true}));
+          const stick=document.getElementById('mobileStick');
+          const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+          stick.dispatchEvent(new PointerEvent('pointerdown',{pointerId:1,clientX:cx,clientY:cy,bubbles:true,cancelable:true}));
+          stick.dispatchEvent(new PointerEvent('pointermove',{pointerId:1,clientX:cx+r.width*.30,clientY:cy,bubbles:true,cancelable:true}));
         """)
-        assert browser.execute_script("return eval('heldKeys').has('arrowup')")
+        assert browser.execute_script("return eval('heldKeys').has('arrowright')")
         browser.execute_script("""
-          document.querySelector('[data-move="up"]').dispatchEvent(
-            new PointerEvent('pointerup',{pointerId:1,bubbles:true,cancelable:true}));
+          const stick=document.getElementById('mobileStick');
+          const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+          stick.dispatchEvent(new PointerEvent('pointermove',{pointerId:1,clientX:cx-r.width*.30,clientY:cy-r.height*.30,bubbles:true,cancelable:true}));
+        """)
+        assert browser.execute_script("return eval('heldKeys').has('arrowleft') && eval('heldKeys').has('arrowup')")
+        browser.execute_script("document.getElementById('mobileStick').dispatchEvent(new PointerEvent('pointerup',{pointerId:1,bubbles:true,cancelable:true}));")
+        assert browser.execute_script("return !eval('heldKeys').has('arrowleft') && !eval('heldKeys').has('arrowup') && !eval('heldKeys').has('arrowright')")
+        # Sprint is held while the right-side action button is pressed.
+        browser.execute_script("""
           document.getElementById('touchRun').dispatchEvent(
             new PointerEvent('pointerdown',{pointerId:2,bubbles:true,cancelable:true}));
         """)
