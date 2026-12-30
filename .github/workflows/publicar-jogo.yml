@@ -1000,7 +1000,7 @@ jobs:
           assert (mobile/'sw.js').is_file() and (mobile/'menu-niente.js').is_file()
           html=(mobile/'index.html').read_text(encoding='utf8')
           assert 'id="mobileUtilityControls"' in html
-          assert 'id="touchRun"' in html and 'id="mobileRotateNotice"' in html
+          assert 'id="mobileStick"' in html and 'id="touchRun"' in html and 'id="mobileRotateNotice"' in html
           desktop=(site/'index.html').read_text(encoding='utf8')
           assert 'id="mobileUtilityControls"' not in desktop
           print('PWA MOBILE: manifesto, icones, service worker e isolamento da edicao desktop verificados.')
