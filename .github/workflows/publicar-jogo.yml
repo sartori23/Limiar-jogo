@@ -994,7 +994,7 @@ jobs:
           site=Path('site')
           mobile=site/'mobile'
           manifest=json.loads((mobile/'manifest.webmanifest').read_text(encoding='utf8'))
-          assert manifest['start_url']=='/mobile/' and manifest['scope']=='/mobile/'
+          assert manifest['start_url']=='./' and manifest['scope']=='./'
           assert manifest['orientation']=='landscape' and manifest['display']=='fullscreen'
           assert (mobile/'icon-192.png').is_file() and (mobile/'icon-512.png').is_file()
           assert (mobile/'sw.js').is_file() and (mobile/'menu-niente.js').is_file()
