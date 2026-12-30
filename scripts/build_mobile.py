@@ -73,9 +73,11 @@ def main() -> None:
         '</div>'
         '<button id="mobileInstall" class="mobile-install hidden" aria-label="Instalar jogo no aparelho">＋ INSTALAR</button>'
     )
-    html = replace_once(html, '</div> <div id="overlay" class="overlay">',
-                        '</div> ' + utility_markup + ' <div id="overlay" class="overlay">',
-                        "Mobile utility controls")
+    overlay_anchor = re.compile(r'</div>\s*<div id="overlay" class="overlay">')
+    replacement = '</div> ' + utility_markup + ' <div id="overlay" class="overlay">'
+    html, overlay_count = overlay_anchor.subn(lambda _: replacement, html, count=1)
+    if overlay_count != 1:
+        raise SystemExit(f"Mobile utility controls: expected one overlay anchor, found {overlay_count}")
 
     # Show the contextual action while waking and during dialogue, not just gameplay.
     toggle_matches = list(re.finditer(r"\$\('mobileControls'\)\.classList\.toggle\('hidden',[^;]+;", html))
@@ -198,8 +200,11 @@ window.addEventListener('orientationchange',()=>{
   if(matchMedia('(orientation:landscape)').matches)rotateNotice.classList.add('hidden');
 });
 """
-    html = replace_once(html, "init(); </script>", mobile_script + "\ninit(); </script>",
-                        "Mobile game controls script")
+    init_markers = list(re.finditer(r'(?m)^([ \t]*)init\(\);(?=\s*</script>)', html))
+    if len(init_markers) != 1:
+        raise SystemExit(f"Mobile game controls script: expected one final init() call, found {len(init_markers)}")
+    init_match = init_markers[0]
+    html = html[:init_match.start()] + mobile_script + "\n" + init_match.group(1) + "init();" + html[init_match.end():]
 
     mobile_css = r"""
 <style id="limiar-mobile-edition-style">
