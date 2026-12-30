@@ -204,7 +204,7 @@ window.addEventListener('orientationchange',()=>{
     if len(init_markers) != 1:
         raise SystemExit(f"Mobile game controls script: expected one final init() call, found {len(init_markers)}")
     init_match = init_markers[0]
-    html = html[:init_match.start()] + mobile_script + "\\n" + init_match.group(1) + "init();" + html[init_match.end():]
+    html = html[:init_match.start()] + mobile_script + "\n" + init_match.group(1) + "init();" + html[init_match.end():]
 
     mobile_css = r"""
 <style id="limiar-mobile-edition-style">
