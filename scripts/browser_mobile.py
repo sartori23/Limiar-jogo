@@ -67,6 +67,7 @@ with socketserver.TCPServer(("127.0.0.1", 0), Server) as server:
           fetch('/mobile/manifest.webmanifest').then(r=>r.json()).then(done).catch(()=>done(null));
         """)
         assert manifest and manifest.get("orientation") == "landscape", manifest
+        assert manifest.get("start_url") == "./" and manifest.get("scope") == "./", manifest
         assert {icon["sizes"] for icon in manifest.get("icons", [])} >= {"192x192", "512x512"}, manifest
         sw_ready = browser.execute_async_script("""
           const done=arguments[0];
