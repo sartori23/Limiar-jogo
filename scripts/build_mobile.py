@@ -54,7 +54,6 @@ def main() -> None:
         "Virtual analog stick",
     )
 
-# Upgrade the existing d-pad, preserving the original movement code.
     html = replace_once(
         html,
         '<button class="act" id="touchAction">E · Examinar</button>',
