@@ -349,13 +349,14 @@ self.addEventListener('fetch',event=>{
     # Verify isolation: the desktop index is byte-for-byte unchanged.
     assert desktop.read_text(encoding="utf-8") == source
     assert html.count('id="mobileUtilityControls"') == 1
+    assert html.count('id="mobileStick"') == 1
     assert html.count('id="mobileRotateNotice"') == 1
     assert "syncMobileControls(next);" in html
     assert "finishWaking();return;" in html
     assert (mobile / "manifest.webmanifest").is_file()
     assert (mobile / "sw.js").is_file()
     print(f"Mobile edition generated at {mobile}: {len(html.encode('utf-8')):,} HTML bytes")
-    print("Desktop index.html unchanged; touch dock, mobile tools, PWA manifest and cache worker ready.")
+    print("Desktop index.html unchanged; virtual stick, touch actions, PWA manifest and cache worker ready.")
 
 
 if __name__ == "__main__":
