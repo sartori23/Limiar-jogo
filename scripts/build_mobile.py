@@ -46,7 +46,14 @@ def main() -> None:
     html = replace_once(html, "<body>", '<body class="limiar-mobile-edition">',
                         "Mobile body class")
 
-    # Upgrade the existing d-pad, preserving the original movement code.
+    # Replace the four-button pad with a draggable virtual analog stick.
+    html = replace_once(
+        html,
+        '<div class="dpad"><button data-move="up" aria-label="Para cima">↑</button><button data-move="left" aria-label="Esquerda">←</button><button data-move="down" aria-label="Para baixo">↓</button><button data-move="right" aria-label="Direita">→</button></div>',
+        '<div id="mobileStick" class="mobile-stick" role="application" aria-label="Direcional analógico virtual"><div class="mobile-stick-base"><div id="mobileStickKnob" class="mobile-stick-knob"></div></div></div>',
+        "Virtual analog stick",
+    )
+
     html = replace_once(
         html,
         '<button class="act" id="touchAction">E · Examinar</button>',
@@ -92,7 +99,32 @@ def main() -> None:
                         "Contextual touch action")
 
     mobile_script = r"""
-// Mobile edition: touch controls reuse the original game state and input set.
+// Mobile edition: virtual stick and action buttons feed the game's native heldKeys.
+const mobileStick=$('mobileStick');
+const mobileStickBase=mobileStick.querySelector('.mobile-stick-base');
+const mobileStickKnob=$('mobileStickKnob');
+let mobileStickPointer=null;
+const MOBILE_STICK_KEYS=['arrowup','arrowdown','arrowleft','arrowright'];
+function resetMobileStick(){
+  mobileStickPointer=null;
+  MOBILE_STICK_KEYS.forEach(key=>heldKeys.delete(key));
+  mobileStickKnob.style.transform='translate(-50%,-50%)';
+  mobileStick.classList.remove('active');
+}
+function updateMobileStick(event){
+  const rect=mobileStickBase.getBoundingClientRect();
+  const centerX=rect.left+rect.width/2, centerY=rect.top+rect.height/2;
+  let dx=event.clientX-centerX, dy=event.clientY-centerY;
+  const travel=rect.width*.29, distance=Math.hypot(dx,dy);
+  if(distance>travel){const ratio=travel/distance;dx*=ratio;dy*=ratio;}
+  mobileStickKnob.style.transform='translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px))';
+  MOBILE_STICK_KEYS.forEach(key=>heldKeys.delete(key));
+  const deadZone=rect.width*.13;
+  if(dy < -deadZone)heldKeys.add('arrowup');
+  if(dy > deadZone)heldKeys.add('arrowdown');
+  if(dx < -deadZone)heldKeys.add('arrowleft');
+  if(dx > deadZone)heldKeys.add('arrowright');
+}
 function syncMobileControls(next){
   const touchMode=matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints>0 || window.innerWidth<900;
   const controls=$('mobileControls');
@@ -105,7 +137,26 @@ function syncMobileControls(next){
   action.textContent=next==='waking'?'ACORDAR':next==='dialog'?'CONTINUAR':'E · EXAMINAR';
   action.setAttribute('aria-label',next==='waking'?'Pular animação de despertar':next==='dialog'?'Avançar diálogo':'Interagir ou examinar');
   $('touchRun').classList.toggle('hidden',next!=='play');
+  if(next!=='play')resetMobileStick();
 }
+mobileStick.addEventListener('pointerdown',event=>{
+  if(state!=='play')return;
+  event.preventDefault();
+  try{mobileStick.setPointerCapture?.(event.pointerId);}catch(_){}
+  mobileStickPointer=event.pointerId;
+  mobileStick.classList.add('active');
+  updateMobileStick(event);
+});
+mobileStick.addEventListener('pointermove',event=>{
+  if(mobileStickPointer!==event.pointerId)return;
+  event.preventDefault();
+  updateMobileStick(event);
+});
+mobileStick.addEventListener('pointerup',event=>{
+  if(mobileStickPointer===event.pointerId)resetMobileStick();
+});
+mobileStick.addEventListener('pointercancel',resetMobileStick);
+mobileStick.addEventListener('lostpointercapture',resetMobileStick);
 
 const mobileRunButton=$('touchRun');
 const releaseMobileRun=()=>{heldKeys.delete('shift');mobileRunButton.classList.remove('pressed');};
@@ -162,10 +213,14 @@ body.limiar-mobile-edition #viewport{width:min(100vw,calc(100dvh * 16 / 9));heig
 body.limiar-mobile-edition canvas#game{touch-action:none}
 body.limiar-mobile-edition .mobile-controls{display:flex!important;position:absolute;inset:0;z-index:8;align-items:flex-end;justify-content:space-between;gap:10px;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));pointer-events:none}
 body.limiar-mobile-edition .mobile-controls.hidden{display:none!important}
-body.limiar-mobile-edition .mobile-controls[data-state="dialog"] .dpad,body.limiar-mobile-edition .mobile-controls[data-state="waking"] .dpad{visibility:hidden}
-body.limiar-mobile-edition .dpad{display:grid;grid-template-columns:repeat(3,clamp(46px,6.4vw,58px));grid-template-rows:repeat(2,clamp(46px,6.4vw,58px));gap:4px;pointer-events:none}
-body.limiar-mobile-edition .dpad button,body.limiar-mobile-edition .mobile-actions button{display:grid;place-items:center;min-width:0;min-height:0;padding:0;border:1px solid rgba(204,157,151,.72);border-radius:4px;background:linear-gradient(145deg,rgba(38,25,35,.94),rgba(13,12,18,.92));color:#f1dcd4;box-shadow:0 4px 18px rgba(0,0,0,.36),inset 0 1px rgba(255,239,225,.08);font:600 21px Georgia,serif;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-body.limiar-mobile-edition .dpad button:active,body.limiar-mobile-edition .mobile-actions button:active,body.limiar-mobile-edition .mobile-actions button.pressed{background:linear-gradient(145deg,rgba(106,48,63,.96),rgba(40,20,32,.96));border-color:#e0b49b;transform:translateY(1px)}
+body.limiar-mobile-edition .mobile-controls[data-state="dialog"] .mobile-stick,body.limiar-mobile-edition .mobile-controls[data-state="waking"] .mobile-stick{visibility:hidden}
+body.limiar-mobile-edition .mobile-stick{width:clamp(96px,13vw,118px);height:clamp(96px,13vw,118px);display:grid;place-items:center;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body.limiar-mobile-edition .mobile-stick-base{position:relative;width:100%;height:100%;border:1px solid rgba(204,157,151,.66);border-radius:50%;background:radial-gradient(circle,rgba(72,47,63,.68),rgba(17,14,21,.90) 72%);box-shadow:0 5px 20px rgba(0,0,0,.42),inset 0 0 0 7px rgba(205,166,153,.045),inset 0 1px rgba(255,239,225,.12)}
+body.limiar-mobile-edition .mobile-stick-base:before{content:"";position:absolute;inset:18%;border:1px dashed rgba(207,165,156,.20);border-radius:50%;pointer-events:none}
+body.limiar-mobile-edition .mobile-stick-knob{position:absolute;left:50%;top:50%;width:44%;height:44%;transform:translate(-50%,-50%);border:1px solid rgba(231,186,166,.85);border-radius:50%;background:linear-gradient(145deg,rgba(112,68,82,.97),rgba(34,25,37,.98));box-shadow:0 4px 14px rgba(0,0,0,.52),inset 0 1px rgba(255,239,225,.18);pointer-events:none;transition:background .08s}
+body.limiar-mobile-edition .mobile-stick.active .mobile-stick-knob{background:linear-gradient(145deg,rgba(157,88,99,.99),rgba(59,31,46,.99));border-color:#f0c4aa}
+body.limiar-mobile-edition .mobile-actions button{display:grid;place-items:center;min-width:0;min-height:0;padding:0;border:1px solid rgba(204,157,151,.72);border-radius:4px;background:linear-gradient(145deg,rgba(38,25,35,.94),rgba(13,12,18,.92));color:#f1dcd4;box-shadow:0 4px 18px rgba(0,0,0,.36),inset 0 1px rgba(255,239,225,.08);font:600 21px Georgia,serif;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body.limiar-mobile-edition .mobile-actions button:active,body.limiar-mobile-edition .mobile-actions button.pressed{background:linear-gradient(145deg,rgba(106,48,63,.96),rgba(40,20,32,.96));border-color:#e0b49b;transform:translateY(1px)}
 body.limiar-mobile-edition .mobile-actions{display:flex;flex-direction:column;align-items:stretch;gap:9px;min-width:clamp(92px,13vw,126px);pointer-events:none}
 body.limiar-mobile-edition .mobile-actions button{min-height:clamp(44px,6vh,56px);padding:0 10px;font:600 10px 'DM Mono','Courier New',monospace;letter-spacing:.09em;white-space:nowrap}
 body.limiar-mobile-edition .mobile-utility{position:absolute;z-index:9;top:max(54px,calc(env(safe-area-inset-top) + 42px));right:max(10px,env(safe-area-inset-right));display:flex;gap:6px;pointer-events:none}
@@ -183,7 +238,7 @@ body.limiar-mobile-edition #mobileRotateNotice{display:none}
 #mobileRotateNotice button{margin-top:12px;padding:12px 18px;border:1px solid #986b70;background:#4c2637;color:#f7e9e1;font:11px 'DM Mono','Courier New',monospace;letter-spacing:.1em}
 @media (orientation:portrait){body.limiar-mobile-edition #mobileRotateNotice:not(.hidden){display:flex}}
 @media (max-height:430px){body.limiar-mobile-edition .mobile-utility button{width:38px;height:36px}body.limiar-mobile-edition .mobile-actions{gap:6px}body.limiar-mobile-edition .mobile-actions button{min-height:40px}}
-@media (max-width:520px){body.limiar-mobile-edition .dpad{grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px)}body.limiar-mobile-edition .mobile-utility button{width:36px;height:36px;font-size:16px}}
+@media (max-width:520px){body.limiar-mobile-edition .mobile-stick{width:92px;height:92px}body.limiar-mobile-edition .mobile-utility button{width:36px;height:36px;font-size:16px}}
 @media(prefers-reduced-motion:reduce){body.limiar-mobile-edition .mobile-controls button{transition:none}}
 </style>
 """
@@ -293,13 +348,14 @@ self.addEventListener('fetch',event=>{
     # Verify isolation: the desktop index is byte-for-byte unchanged.
     assert desktop.read_text(encoding="utf-8") == source
     assert html.count('id="mobileUtilityControls"') == 1
+    assert html.count('id="mobileStick"') == 1
     assert html.count('id="mobileRotateNotice"') == 1
     assert "syncMobileControls(next);" in html
     assert "finishWaking();return;" in html
     assert (mobile / "manifest.webmanifest").is_file()
     assert (mobile / "sw.js").is_file()
     print(f"Mobile edition generated at {mobile}: {len(html.encode('utf-8')):,} HTML bytes")
-    print("Desktop index.html unchanged; touch dock, mobile tools, PWA manifest and cache worker ready.")
+    print("Desktop index.html unchanged; virtual stick, touch actions, PWA manifest and cache worker ready.")
 
 
 if __name__ == "__main__":
